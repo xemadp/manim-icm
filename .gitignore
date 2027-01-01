@@ -1,0 +1,17 @@
+/videos/
+/media/
+/.venv*/
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+*.swp
+*.swo

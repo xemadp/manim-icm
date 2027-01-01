@@ -1,7 +1,11 @@
 # One pipeline per video
 
 Run commands from the repository root. Replace {name} with a unique lowercase kebab-case slug.
-Use the same slug throughout. Read only the current contract and its named inputs.
+Use the same slug throughout. Run `python src/video.py status {name}` for a quick route.
+Status is advisory. Verify approvals before coding and reset changed decisions to pending.
+Keep the template revision line, replacing Approval pending with `Approved by <person>`
+only after explicit approval. Increment changed revisions and update the board’s script revision.
+The renderer does not grant approvals or replace checks. Read only the current contract and its named inputs.
 
 | Next action | Completion evidence inside videos/{name}/ |
 |---|---|

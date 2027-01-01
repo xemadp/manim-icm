@@ -13,6 +13,39 @@ The first thing to try is the [identity preview](#preview-the-identity).
 | Resume a half-finished video | [Pipeline and status](src/CONTEXT.md) |
 | Review a change with my partner | [Contributing](CONTRIBUTING.md) |
 
+## Fast editing loop
+
+[Watch or download the 20-second three-body example](src/examples/three-body.mp4).
+This silent visual reference is the only tracked movie. The source project and recordings stay local.
+
+After [setup](#install), run these from the root with your environment active.
+For an existing local project, replace `three-body` with its folder name.
+
+| Task | Command |
+|---|---|
+| Start a new video without overwriting an existing one | `python src/video.py new binary-search` |
+| Find the next stage | `python src/video.py status binary-search` |
+| Preview theme edits as you save | `python src/video.py preview --watch` |
+| Preview local scene edits as you save | `python src/video.py draft three-body --watch` |
+| Iterate on just two animations | `python src/video.py draft three-body --span 2,3 --watch` |
+| Check a vertical layout | `python src/video.py draft three-body --portrait` |
+| Check both orientations | `python src/video.py draft three-body --both` |
+
+Open the printed MP4 in a player. Replay or reopen it after each **Rendered** message.
+Stop watching with Ctrl+C. A failed render keeps the previous movie. Read the indicated
+render.log for details. Each project and orientation has its own cache.
+
+Count Manim play and wait calls from zero. The span includes both endpoints and writes
+clip.mp4 separately from draft.mp4. Use a full draft for narration sync and review.
+Watch mode checks saved project files, shared Python scenes, the theme and local TTF files.
+Unchanged inputs skip Manim entirely. After changing system fonts, dependencies or external
+assets, rerun with `--force`. Final renders always bypass caches and require voice.wav.
+
+**Keep agent sessions short.** Ask for a single change, identify the beat, and give the
+approval boundary. For example, “In binary-search, move the midpoint label above the
+array. Render only animations 2–3 in portrait. Report the path and any issue.”
+No agent needs to stay open while you edit and watch.
+
 ## What travels with a clone
 
 Git carries the shared system under [src](src), the agent map, documentation, license,
@@ -92,11 +125,10 @@ The last command should print `set()`. If it names a font, fix the installation 
 Run from the root with the environment active. The first render may take longer while TeX builds equations.
 
 ```sh
-python -m manim -ql --disable_caching -o preview-wide src/identity/preview.py Preview
-python -m manim -ql -r 540,960 --disable_caching -o preview-tall src/identity/preview.py Preview
+python src/video.py preview --both
 ```
 
-Open the MP4 paths printed by Manim, or add `-p` to play automatically. Check the palette strip,
+Open media/preview.mp4 and media/preview-portrait.mp4. Check the palette strip,
 heading, body, code, formula and motion. The underline should move across the swatches and the
 equation should rearrange. The first swatch matches the page background.
 
@@ -120,7 +152,7 @@ The agent copies [the starter](src/_templates/video) into `videos/binary-search/
 To do this by hand instead, run the following once. An existing folder is protected.
 
 ```sh
-python -c "import shutil; shutil.copytree('src/_templates/video', 'videos/binary-search')"
+python src/video.py new binary-search
 ```
 
 Fill in brief.md. Use a new lowercase hyphenated slug for each video. Replace binary-search
@@ -149,18 +181,16 @@ A silent draft is useful for layout. It still needs narration before delivery.
 
 ### 4. Render and review
 
-> Render the approved Video scene both ways. Copy the MP4s into the local video folder,
+> Render the approved Video scene both ways with src/video.py,
 > inspect the frames, compare the spoken cues with the board and show me the results.
 
 To render manually, run these after implementation. The starter alone displays a placeholder.
 
 ```sh
-python -m manim -ql --disable_caching -o draft videos/binary-search/scenes.py Video
-python -m manim -ql -r 540,960 --disable_caching -o draft-portrait videos/binary-search/scenes.py Video
+python src/video.py draft binary-search --both
 ```
 
-Copy the reported MP4s into your video directory immediately. Manim can reuse the same media
-path for other scenes.py files. Inspect both formats at normal speed and on mute. Give timestamps,
+Open draft.mp4 and draft-portrait.mp4 inside videos/binary-search/. Inspect both formats at normal speed and on mute. Give timestamps,
 what you liked and what you disliked. For example, “At 00:18 hold the selected range longer.
 Keep the amber index marker. Try a shorter label in portrait.” Save decisions in feedback.md.
 
@@ -169,11 +199,10 @@ Keep the amber index marker. Try a shorter label in portrait.” Save decisions 
 After accepting the draft, request final renders or use these commands.
 
 ```sh
-python -m manim -qh --disable_caching -o final videos/binary-search/scenes.py Video
-python -m manim -qh -r 1080,1920 --disable_caching -o final-portrait videos/binary-search/scenes.py Video
+python src/video.py final binary-search --both
 ```
 
-Copy both files to the video folder. Check the streams in each with the following command,
+The command writes final.mp4 and final-portrait.mp4 inside the video folder. Check the streams in each with the following command,
 changing the filename for portrait.
 
 ```sh
@@ -211,7 +240,7 @@ Leave the name intact so every consumer picks up the change.
 | Beat lengths | INTRO, DETAIL, SUMMARY, DEMO | Check the recording again after any change |
 
 For example, to try a different primary accent, edit only the quoted hex value on the
-ACCENT_PRIMARY line. Save, rerun both preview commands, then render a local scene that
+ACCENT_PRIMARY line. Save, rerun the preview command, then render a local scene that
 uses that accent. Old MP4s do not update automatically. Keep colors out of scene files.
 In Python use `from src.identity import theme as t` and `t.text("Index", t.LABEL, t.ACCENT_PRIMARY)`.
 
@@ -237,7 +266,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the review checklist.
 - **Pango or Cairo build error** — install native headers and pkg-config before retrying pip.
 - **TeX error** — inspect the log in media/Tex and install the named missing package,
   often standalone or a math package. Test the preview again.
-- **Stale output** — rerun with caching disabled, check the exact output path and reopen the player.
+- **Stale output** — rerun with `--force`, check the exact output path and reopen the player.
 - **Unexpected Git changes** — inspect `git status --short` and `git check-ignore -v videos/binary-search/voice.wav`
   before staging. Keep other people's edits intact.
 

@@ -7,7 +7,7 @@
 ## Process
 1. Show all requested orientations. Ask what the creators liked and disliked and at which timestamps. Record answers and local fixes. Repeat affected stages before acceptance.
 2. Separate shared proposals from local fixes. State the source slug, benefit and tradeoffs. Apply only explicitly approved proposals via a branch PR.
-3. After draft acceptance and recording sync, render `python -m manim -qh --disable_caching -o final videos/{name}/scenes.py Video` (add `-r 1080,1920` for portrait). Copy each result to the video folder. Inspect the exported files with audio.
+3. After draft acceptance and recording sync, run `python src/video.py final {name}` with `--portrait` or `--both` if needed. Inspect the exported files with audio.
 
 ## Outputs
 `videos/{name}/feedback.md`, `videos/{name}/final.mp4` and optionally `videos/{name}/final-portrait.mp4`.
